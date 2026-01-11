@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate Interactive Globe v2</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Exo+2:wght@300;600&display=swap"
+        rel="stylesheet">
+
+    <!-- Three.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://unpkg.com/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/OBJLoader.js"></script>
+</head>
+
+<body>
+    <div id="canvas-container"></div>
+
+    <!-- Main Header -->
+    <div class="ui-overlay">
+        <h1 class="title">GLOBAL ACTIVITY TRACKER <span
+                style="font-size:0.5em; color:#fff; vertical-align:middle;">v2.0</span></h1>
+    </div>
+
+    <!-- Sidebar Controls -->
+    <div class="sidebar">
+        <!-- Search Panel -->
+        <div class="panel">
+            <h3>🔍 ARAMA</h3>
+            <input type="text" id="search-input" class="search-bar" placeholder="Pin ara...">
+        </div>
+
+        <!-- Pin Ekle Panel -->
+        <div class="panel">
+            <h3>📍 PIN EKLE</h3>
+            <button id="btn-add-pin" class="btn-action" style="width: 100%;">Yeni Pin Ekle</button>
+        </div>
+
+        <!-- Theme Panel -->
+        <div class="panel">
+            <h3>🎨 TEMALAR</h3>
+            <div class="grid-2">
+                <button class="btn-theme" data-theme="cyber">Siber</button>
+                <button class="btn-theme" data-theme="realistic">Gerçekçi</button>
+                <button class="btn-theme" data-theme="political">Siyasi</button>
+                <button class="btn-theme active" data-theme="highres">Yüksek Çöz.</button>
+            </div>
+        </div>
+
+        <!-- Category Filter Panel -->
+        <div class="panel">
+            <h3>🏷️ KATEGORİLER</h3>
+            <div class="category-filters">
+                <label class="category-label">
+                    <input type="checkbox" class="category-filter" data-category="general" checked>
+                    <span class="category-dot" style="background: #ff6b6b;"></span>
+                    Genel
+                </label>
+                <label class="category-label">
+                    <input type="checkbox" class="category-filter" data-category="business" checked>
+                    <span class="category-dot" style="background: #4dabf7;"></span>
+                    İş
+                </label>
+                <label class="category-label">
+                    <input type="checkbox" class="category-filter" data-category="event" checked>
+                    <span class="category-dot" style="background: #51cf66;"></span>
+                    Etkinlik
+                </label>
+                <label class="category-label">
+                    <input type="checkbox" class="category-filter" data-category="personal" checked>
+                    <span class="category-dot" style="background: #9775fa;"></span>
+                    Kişisel
+                </label>
+            </div>
+        </div>
+
+        <!-- Controls Panel -->
+        <div class="panel">
+            <h3>⚙️ KONTROLLER</h3>
+            <div class="control-row">
+                <span>Otomatik Dönüş:</span>
+                <label class="switch">
+                    <input type="checkbox" id="toggle-rotation" checked>
+                    <span class="slider round"></span>
+                </label>
+            </div>
+            <div class="control-row">
+                <span>Bağlantı Çizgileri:</span>
+                <label class="switch">
+                    <input type="checkbox" id="toggle-connections">
+                    <span class="slider round"></span>
+                </label>
+            </div>
+        </div>
+
+        <!-- Flight Animation Panel -->
+        <div class="panel">
+            <h3>✈️ UÇUŞ ANİMASYONU</h3>
+            <div class="grid-2">
+                <button id="btn-start-flight" class="btn-action">Başlat</button>
+                <button id="btn-replay-flight" class="btn-action">Tekrar Oynat</button>
+            </div>
+            <div style="margin-top: 10px;">
+                <label style="display: block; margin-bottom: 5px; font-size: 0.85rem;">Hız:</label>
+                <input type="range" id="flight-speed" min="0.01" max="0.05" step="0.002" value="0.02"
+                    style="width: 100%; cursor: pointer;">
+                <div style="display: flex; justify-content: space-between; font-size: 0.75rem; margin-top: 2px;">
+                    <span>Yavaş</span>
+                    <span>Hızlı</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics Panel -->
+        <div class="panel stats-panel">
+            <h3>📊 İSTATİSTİKLER</h3>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <span class="stat-value" id="stat-total">0</span>
+                    <span class="stat-label">Toplam Pin</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value" id="stat-general">0</span>
+                    <span class="stat-label">Genel</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value" id="stat-business">0</span>
+                    <span class="stat-label">İş</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value" id="stat-event">0</span>
+                    <span class="stat-label">Etkinlik</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value" id="stat-personal">0</span>
+                    <span class="stat-label">Kişisel</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data Management Panel -->
+        <div class="panel warning">
+            <h3>💾 VERİ YÖNETİMİ</h3>
+            <div class="data-buttons">
+                <button id="btn-export" class="btn-action">📥 Dışa Aktar</button>
+                <button id="btn-import" class="btn-action">📤 İçe Aktar</button>
+                <button id="btn-clear" class="btn-danger">🗑️ Tümünü Sil</button>
+            </div>
+            <input type="file" id="file-input" accept=".json" style="display:none;">
+        </div>
+    </div>
+
+    <!-- Drag & Drop Helper Interaction -->
+    <div id="drop-zone-hint" class="hidden">
+        + BURAYA BIRAK
+    </div>
+
+    <!-- Enhanced Tooltip / Info Card -->
+    <div id="info-card" class="info-card hidden">
+        <div class="card-header">
+            <span id="card-title">Activity Title</span>
+            <span class="close-card" onclick="document.getElementById('info-card').classList.add('hidden')">×</span>
+        </div>
+        <div class="card-body">
+            <img id="card-img" src="" alt="Activity">
+            <p id="card-desc">Activity description goes here...</p>
+            <small id="card-date">Date: 2026-01-10</small>
+        </div>
+        <div class="card-footer">
+            <button id="btn-delete-pin" class="btn-small red">Sil</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
